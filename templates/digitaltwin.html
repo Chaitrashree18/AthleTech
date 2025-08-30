@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Twin - Anti-Doping Education Platform</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+        .profile-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .metrics-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .metric-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .recommendations-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .info-item {
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+        }
+        .info-item label {
+            font-weight: bold;
+            margin-right: 10px;
+            min-width: 120px;
+        }
+        .alert {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .alert-medium {
+            background-color: #fff3cd;
+            border: 1px solid #ffeeba;
+            color: #856404;
+        }
+        .alert-high {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Digital Twin Athlete Profile</h1>
+    </header>
+
+    <nav class="menu">
+        <a href="/"><i class="fas fa-home"></i> Home</a>
+        <a href="/antidopingwiki"><i class="fas fa-book-reader"></i> Anti-Doping Wiki</a>
+        <a href="/podcasts"><i class="fas fa-podcast"></i> Podcasts</a>
+        <a href="/digitaltwin" class="active"><i class="fas fa-user-circle"></i> Digital Twin</a>
+        <a href="/caloriescalculator"><i class="fas fa-calculator"></i> Calories</a>
+        <a href="/smartlabels"><i class="fas fa-qrcode"></i> Smart Labels</a>
+        <a href="/chat"><i class="fas fa-robot"></i> AI Coach</a>
+        <a href="/games"><i class="fas fa-gamepad"></i> Games</a>
+    </nav>
+
+    <div class="container">
+        <div class="profile-section">
+            <h2>Athlete Information</h2>
+            <div class="profile-info">
+                <div class="info-item">
+                    <label>Name:</label>
+                    <span id="athlete-name">Demo Athlete</span>
+                </div>
+                <div class="info-item">
+                    <label>Sport:</label>
+                    <span id="athlete-sport">Running</span>
+                </div>
+                <div class="info-item">
+                    <label>Status:</label>
+                    <span id="connectionStatus" class="badge bg-success">Connected</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="metrics-section">
+            <!-- Heart Rate Card -->
+            <div class="metric-card">
+                <h3>Heart Rate</h3>
+                <div class="chart-container">
+                    <canvas id="heartRateChart"></canvas>
+                </div>
+                <div class="info-item">
+                    <label>Current:</label>
+                    <span id="heart-rate">-- bpm</span>
+                </div>
+            </div>
+
+            <!-- Activity Card -->
+            <div class="metric-card">
+                <h3>Activity</h3>
+                <div class="info-item">
+                    <label>Current:</label>
+                    <span id="current-activity">--</span>
+                </div>
+                <div class="info-item">
+                    <label>Steps:</label>
+                    <span id="steps">--</span>
+                </div>
+                <div class="info-item">
+                    <label>Sleep:</label>
+                    <span id="sleep-hours">-- hours</span>
+                </div>
+            </div>
+
+            <!-- Health Metrics Card -->
+            <div class="metric-card">
+                <h3>Health Metrics</h3>
+                <div class="info-item">
+                    <label>HRV:</label>
+                    <span id="hrv">-- ms</span>
+                </div>
+                <div class="info-item">
+                    <label>Stress Level:</label>
+                    <div class="progress" style="width: 100%; height: 20px;">
+                        <div id="stress-level" class="progress-bar bg-warning" role="progressbar" style="width: 0%">0%</div>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <label>Recovery:</label>
+                    <div class="progress" style="width: 100%; height: 20px;">
+                        <div id="recovery-score" class="progress-bar bg-success" role="progressbar" style="width: 0%">0%</div>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <label>Hydration:</label>
+                    <div class="progress" style="width: 100%; height: 20px;">
+                        <div id="hydration-level" class="progress-bar bg-info" role="progressbar" style="width: 0%">0%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Risk Alerts Section -->
+        <div class="recommendations-section">
+            <h3>Risk Alerts</h3>
+            <div id="risk-alerts"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.0.1/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const socket = io();
+        let heartRateChart = null;
+        const maxDataPoints = 50;
+        let heartRateData = [];
+        let labels = [];
+
+        // Initialize Chart.js
+        function initializeCharts() {
+            const ctx = document.getElementById('heartRateChart').getContext('2d');
+            heartRateChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Heart Rate (BPM)',
+                        data: heartRateData,
+                        borderColor: 'rgb(255, 99, 132)',
+                        tension: 0.1,
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 40,
+                            max: 200
+                        }
+                    },
+                    animation: {
+                        duration: 0
+                    }
+                }
+            });
+        }
+
+        function updateChart(heartRate, timestamp) {
+            const time = new Date(timestamp).toLocaleTimeString();
+            
+            heartRateData.push(heartRate);
+            labels.push(time);
+
+            if (heartRateData.length > maxDataPoints) {
+                heartRateData.shift();
+                labels.shift();
+            }
+
+            heartRateChart.update();
+        }
+
+        // Listen for real-time metric updates
+        socket.on('metrics_update', function(data) {
+            // Update heart rate
+            document.getElementById('heart-rate').textContent = `${data.heart_rate} bpm`;
+            updateChart(data.heart_rate, data.timestamp);
+
+            // Update activity metrics
+            document.getElementById('current-activity').textContent = data.activity;
+            document.getElementById('steps').textContent = data.steps;
+            document.getElementById('sleep-hours').textContent = `${data.sleep_hours} hours`;
+            
+            // Update health metrics
+            document.getElementById('hrv').textContent = `${data.hrv} ms`;
+            
+            // Update progress bars
+            const stressLevel = document.getElementById('stress-level');
+            stressLevel.style.width = `${data.stress_level}%`;
+            stressLevel.textContent = `${Math.round(data.stress_level)}%`;
+            
+            const recoveryScore = document.getElementById('recovery-score');
+            recoveryScore.style.width = `${data.recovery_score}%`;
+            recoveryScore.textContent = `${Math.round(data.recovery_score)}%`;
+            
+            const hydrationLevel = document.getElementById('hydration-level');
+            hydrationLevel.style.width = `${data.hydration_level}%`;
+            hydrationLevel.textContent = `${Math.round(data.hydration_level)}%`;
+
+            // Update connection status
+            document.getElementById('connectionStatus').className = 'badge bg-success';
+            document.getElementById('connectionStatus').textContent = 'Connected';
+            document.getElementById('athlete-name').textContent = "Demo Athlete";
+            document.getElementById('athlete-sport').textContent = "Running";
+        });
+
+        // Listen for risk alerts
+        socket.on('risk_alert', function(data) {
+            const alertsContainer = document.getElementById('risk-alerts');
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${data.level}`;
+            alertDiv.innerHTML = `
+                <strong>${data.type}</strong><br>
+                ${data.message}
+            `;
+            alertsContainer.insertBefore(alertDiv, alertsContainer.firstChild);
+
+            // Remove old alerts if there are too many
+            if (alertsContainer.children.length > 5) {
+                alertsContainer.removeChild(alertsContainer.lastChild);
+            }
+        });
+
+        // Initialize on page load
+        window.onload = function() {
+            initializeCharts();
+            document.getElementById('connectionStatus').className = 'badge bg-success';
+            document.getElementById('connectionStatus').textContent = 'Connected';
+            document.getElementById('athlete-name').textContent = "Demo Athlete";
+            document.getElementById('athlete-sport').textContent = "Running";
+        };
+    </script>
+
+    <footer>
+        <p>&copy; 2024 Anti-Doping Education Platform. All rights reserved.</p>
+    </footer>
+</body>
+</html>

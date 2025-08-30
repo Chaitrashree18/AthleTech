@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anti-Doping Podcasts</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #4285f4, #0d6efd);
+            --hover-gradient: linear-gradient(135deg, #0d6efd, #4285f4);
+            --card-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            --hover-shadow: 0 15px 30px rgba(0,0,0,0.15);
+            --border-radius: 20px;
+        }
+
+        body {
+            background: #f0f2f5;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 15px 30px;
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 1000;
+            text-decoration: none;
+        }
+
+        .back-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+            background: var(--hover-gradient);
+        }
+
+        .podcast-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 120px 30px 60px;
+            min-height: 100vh;
+        }
+
+        .page-title {
+            text-align: center;
+            margin-bottom: 50px;
+            padding: 40px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+        }
+
+        .page-title h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
+        .page-title p {
+            font-size: 1.2em;
+            color: #64748b;
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        .controls-container {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            gap: 20px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 18px 30px;
+            border: 2px solid #e2e8f0;
+            border-radius: 30px;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+
+        .search-input:focus {
+            border-color: #4285f4;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(66,133,244,0.1);
+        }
+
+        .filter-select {
+            padding: 18px 30px;
+            border: 2px solid #e2e8f0;
+            border-radius: 30px;
+            background: #f8fafc;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 200px;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%234285f4'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 20px center;
+            background-size: 20px;
+            padding-right: 50px;
+        }
+
+        .filter-select:focus {
+            border-color: #4285f4;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(66,133,244,0.1);
+        }
+
+        .podcast-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .podcast-card {
+            background: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            transition: all 0.4s ease;
+            position: relative;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .podcast-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: var(--hover-shadow);
+        }
+
+        .podcast-image {
+            width: 100%;
+            height: 260px;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .podcast-card:hover .podcast-image {
+            transform: scale(1.1);
+        }
+
+        .podcast-info {
+            padding: 30px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,1) 100%);
+        }
+
+        .podcast-title {
+            font-size: 1.5em;
+            font-weight: 700;
+            margin: 0 0 15px 0;
+            color: #1e293b;
+            line-height: 1.4;
+        }
+
+        .podcast-description {
+            color: #64748b;
+            font-size: 1.1em;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .podcast-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .podcast-source {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: #f1f5f9;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.95em;
+            color: #1e293b;
+            transition: all 0.3s ease;
+        }
+
+        .podcast-source:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+
+        .audio-player {
+            width: 100%;
+            margin-top: 25px;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+        }
+
+        .youtube-embed, .spotify-embed {
+            width: 100%;
+            margin-top: 25px;
+            aspect-ratio: 16/9;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 80px;
+            font-size: 1.3em;
+            color: #64748b;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+            margin: 40px 0;
+        }
+
+        .loading i {
+            margin-right: 15px;
+            color: #4285f4;
+            animation: spin 1s infinite linear;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            color: #ef4444;
+            text-align: center;
+            padding: 40px;
+            background: #fef2f2;
+            border-radius: var(--border-radius);
+            margin: 40px 0;
+            font-weight: 500;
+            font-size: 1.1em;
+            box-shadow: var(--card-shadow);
+            border: 1px solid #fee2e2;
+        }
+
+        @media (max-width: 768px) {
+            .podcast-container {
+                padding: 100px 20px 40px;
+            }
+
+            .page-title {
+                padding: 30px 20px;
+                margin-bottom: 30px;
+            }
+
+            .page-title h1 {
+                font-size: 2.2em;
+            }
+
+            .page-title p {
+                font-size: 1.1em;
+            }
+
+            .controls-container {
+                flex-direction: column;
+                padding: 20px;
+            }
+
+            .search-input, .filter-select {
+                padding: 15px 25px;
+                font-size: 1em;
+            }
+
+            .podcast-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .back-button {
+                top: 15px;
+                left: 15px;
+                padding: 12px 25px;
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="/" class="back-button">
+        <i class="fas fa-arrow-left"></i> Back to Home
+    </a>
+
+    <div class="podcast-container">
+        <div class="page-title">
+            <h1><i class="fas fa-podcast"></i> Anti-Doping Podcasts</h1>
+            <p>Dive into our curated collection of expert discussions, athlete experiences, and the latest insights in anti-doping awareness. Stay informed and inspired on your journey to clean sports.</p>
+        </div>
+
+        <div class="controls-container">
+            <input type="text" class="search-input" placeholder="Search podcasts by title, description, or author...">
+            <select class="filter-select sort-filter">
+                <option value="latest">Latest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="title">By Title</option>
+            </select>
+        </div>
+
+        <div class="podcast-grid" id="podcastGrid">
+            <!-- Podcasts will be loaded here -->
+        </div>
+
+        <div id="loading" class="loading" style="display: none;">
+            <i class="fas fa-spinner"></i> Loading podcasts...
+        </div>
+
+        <div id="error" class="error-message" style="display: none;"></div>
+    </div>
+
+    <script>
+        let allPodcasts = [];
+        let searchQuery = '';
+        let currentSort = 'latest';
+
+        // Load all podcasts
+        async function loadAllPodcasts() {
+            showLoading();
+            try {
+                const response = await fetch('/api/podcasts');
+                const data = await response.json();
+                
+                if (data.success) {
+                    allPodcasts = data.data || [];
+                    filterAndDisplayPodcasts();
+                } else {
+                    showError(data.error || 'Error loading podcasts');
+                }
+            } catch (error) {
+                showError('Error loading podcasts. Please try again later.');
+                console.error('Error:', error);
+            }
+            hideLoading();
+        }
+
+        function filterAndDisplayPodcasts() {
+            let filtered = allPodcasts;
+
+            // Apply search filter
+            if (searchQuery) {
+                const query = searchQuery.toLowerCase();
+                filtered = filtered.filter(podcast => 
+                    podcast.title.toLowerCase().includes(query) ||
+                    podcast.description.toLowerCase().includes(query) ||
+                    (podcast.author && podcast.author.toLowerCase().includes(query))
+                );
+            }
+
+            // Apply sorting
+            filtered.sort((a, b) => {
+                switch (currentSort) {
+                    case 'oldest':
+                        return new Date(a.date) - new Date(b.date);
+                    case 'title':
+                        return a.title.localeCompare(b.title);
+                    default: // 'latest'
+                        return new Date(b.date) - new Date(a.date);
+                }
+            });
+
+            displayPodcasts(filtered);
+        }
+
+        function displayPodcasts(podcasts) {
+            const grid = document.getElementById('podcastGrid');
+            if (!grid) {
+                console.error('Podcast grid element not found');
+                return;
+            }
+            
+            grid.innerHTML = '';
+
+            if (podcasts.length === 0) {
+                grid.innerHTML = '<div class="no-results">No podcasts found matching your criteria</div>';
+                return;
+            }
+
+            podcasts.forEach(podcast => {
+                const card = document.createElement('div');
+                card.className = 'podcast-card';
+
+                const content = `
+                    <img src="${podcast.image_url || '/static/images/podcast-placeholder.jpg'}" 
+                         alt="${podcast.title}" 
+                         class="podcast-image"
+                         onerror="this.src='/static/images/podcast-placeholder.jpg'">
+                    <div class="podcast-info">
+                        <h3 class="podcast-title">${podcast.title}</h3>
+                        <p class="podcast-description">${podcast.description || 'No description available'}</p>
+                        <div class="podcast-meta">
+                            <span class="podcast-source">
+                                <i class="fas ${getSourceIcon(podcast.source_type)}"></i>
+                                ${podcast.author}
+                            </span>
+                            <span>${formatDate(podcast.published_date)}</span>
+                        </div>
+                        ${getMediaPlayer(podcast)}
+                    </div>
+                `;
+
+                card.innerHTML = content;
+                grid.appendChild(card);
+            });
+        }
+
+        function getSourceIcon(sourceType) {
+            switch (sourceType) {
+                case 'youtube':
+                    return 'fa-youtube';
+                case 'spotify':
+                    return 'fa-spotify';
+                case 'itunes':
+                    return 'fa-podcast';
+                default:
+                    return 'fa-podcast';
+            }
+        }
+
+        function getMediaPlayer(podcast) {
+            if (podcast.source_type === 'youtube' && podcast.source_url) {
+                const videoId = getYouTubeId(podcast.source_url);
+                if (videoId) {
+                    return `
+                        <div class="video-container">
+                            <iframe 
+                                width="100%" 
+                                height="200" 
+                                src="https://www.youtube.com/embed/${videoId}" 
+                                frameborder="0" 
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                allowfullscreen>
+                            </iframe>
+                        </div>`;
+                }
+            }
+            
+            if (podcast.source_url) {
+                return `<a href="${podcast.source_url}" target="_blank" class="podcast-link">Listen Now</a>`;
+            }
+            
+            return '';
+        }
+
+        function getYouTubeId(url) {
+            const match = url.match(/[?&]v=([^&]+)/);
+            return match ? match[1] : null;
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return 'Date not available';
+            try {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('en-US', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+            } catch (e) {
+                return 'Invalid date';
+            }
+        }
+
+        function showLoading() {
+            const grid = document.getElementById('podcastGrid');
+            if (grid) {
+                grid.innerHTML = '<div class="loading">Loading podcasts...</div>';
+            }
+        }
+
+        function hideLoading() {
+            // Loading message will be replaced by content
+        }
+
+        function showError(message) {
+            const grid = document.getElementById('podcastGrid');
+            if (grid) {
+                grid.innerHTML = `<div class="error">${message}</div>`;
+            }
+        }
+
+        // Event Listeners
+        document.querySelector('.search-input')?.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            filterAndDisplayPodcasts();
+        });
+
+        document.querySelector('.sort-filter')?.addEventListener('change', (e) => {
+            currentSort = e.target.value;
+            filterAndDisplayPodcasts();
+        });
+
+        // Load podcasts when page loads
+        document.addEventListener('DOMContentLoaded', loadAllPodcasts);
+    </script>
+</body>
+</html>
+            filterAndDisplayPodcasts();
+        });
+
+        document.querySelector('.language-filter')?.addEventListener('change', () => {
+            filterAndDisplayPodcasts();
+        });
+
+        document.querySelectorAll('.language-tab')?.forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                const lang = e.target.getAttribute('data-lang');
+                currentLanguage = lang;
+                filterAndDisplayPodcasts();
+                document.querySelectorAll('.language-tab').forEach(t => t.classList.remove('active'));
+                e.target.classList.add('active');
+            });
+        });
+
+        // Load podcasts when page loads
+        loadAllPodcasts();
+    </script>
+</body>
+</html>
